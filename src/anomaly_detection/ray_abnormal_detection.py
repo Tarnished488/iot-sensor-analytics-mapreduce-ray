@@ -9,17 +9,10 @@ ray.init()
 print("Ray started successfully!")
 
 # Read dataset
-access_key = "AKIAZP6KVLUWB7L3CAKZ"
-secret_key = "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"
+# AWS credentials come from the environment (AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY) or ~/.aws
 s3_uri = "s3://smart-campus-iot-logs-group1/Comp3006J MiniProject 2 Dataset.csv" 
 
-df = pd.read_csv(
-    s3_uri, 
-    storage_options={
-        "key": access_key,
-        "secret": secret_key
-    }
-)
+df = pd.read_csv(s3_uri)
 
 print(f"Dataset loaded: {df.shape[0]} rows")
 

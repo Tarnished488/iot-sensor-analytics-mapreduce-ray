@@ -1,4 +1,36 @@
-# Group1_MiniProject_2_SourceCode
+# IoT Sensor Analytics with MapReduce and Ray
+
+Batch analytics over a smart-campus IoT event log stored in Amazon S3: three Hadoop Streaming MapReduce jobs plus a Ray job that flags anomalous devices in parallel. Group mini-project for a big-data / cloud module.
+
+## Jobs and outputs
+
+| Job | Engine | Code | Output |
+|---|---|---|---|
+| Event count per sensor type | Hadoop Streaming | `src/mapreduce/mapper1.py`, `reducer1.py` | `outputs/Task1_CountBySensorType.csv` |
+| Warning/error count per building | Hadoop Streaming | `mapper2.py`, `reducer2.py` | `outputs/Task2_BuildingFailureStats.csv` |
+| Top 10 most active devices | Hadoop Streaming | `mapper3.py`, `reducer3.py` | `outputs/Task3_Top10ActiveDevices.csv` |
+| Abnormal devices (low battery, repeated errors, high temperature) | Ray (`@ray.remote` over 4 chunks) | `src/anomaly_detection/ray_abnormal_detection.py` | `outputs/abnormal_devices.csv` |
+
+## Run
+
+MapReduce (Hadoop Streaming, e.g. on EMR or `docker-hadoop`):
+
+```bash
+hadoop jar $HADOOP_HOME/share/hadoop/tools/lib/hadoop-streaming-*.jar   -files src/mapreduce/mapper1.py,src/mapreduce/reducer1.py   -mapper mapper1.py -reducer reducer1.py   -input s3://<bucket>/dataset.csv -output s3://<bucket>/output1
+```
+
+Local test of a job without Hadoop:
+
+```bash
+cat dataset.csv | python src/mapreduce/mapper1.py | sort | python src/mapreduce/reducer1.py
+```
+
+Ray anomaly detection (reads the CSV from S3; AWS credentials come from the environment or `~/.aws`):
+
+```bash
+pip install ray pandas numpy s3fs
+python src/anomaly_detection/ray_abnormal_detection.py
+```
 
 ## Team Division
 
